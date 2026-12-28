@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build-demo:
     name: Build Demo (iOS)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
 
     steps:
