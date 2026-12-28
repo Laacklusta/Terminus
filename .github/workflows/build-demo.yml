@@ -1,0 +1,63 @@
+name: Build Demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "demo/**"
+      - "Terminus.xcodeproj/**"
+      - "sources/**"
+      - "resources/**"
+      - "third_party/**"
+      - ".github/workflows/build-demo.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-demo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-demo:
+    name: Build Demo (iOS)
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build Demo
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project demo/Demo.xcodeproj \
+            -scheme Demo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build-demo.log
+
+      - name: Package Demo app
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Demo.app"
+          test -d "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" Demo-unsigned.zip
+
+      - name: Upload Demo build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Demo-iOS-macos-26
+          path: |
+            Demo-unsigned.zip
+            build-demo.log
+          if-no-files-found: error
+          retention-days: 14
