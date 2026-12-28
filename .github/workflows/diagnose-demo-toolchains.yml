@@ -1,0 +1,54 @@
+name: Diagnose Demo Toolchains
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/diagnose-demo-toolchains.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    name: Inspect installed Xcode and iOS SDKs
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    steps:
+      - name: List installed Xcode toolchains
+        shell: bash
+        run: |
+          set -u
+          echo "Runner: $(uname -a)"
+          echo "Selected developer directory: $(xcode-select -p)"
+          echo
+          echo "Installed Xcode applications:"
+          find /Applications -maxdepth 1 -type d -name 'Xcode*.app' -print | sort
+          shopt -s nullglob
+          for app in /Applications/Xcode*.app; do
+            echo
+            echo "===== $app ====="
+            DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -version || true
+            echo "--- SDKs ---"
+            DEVELOPER_DIR="$app/Contents/Developer" xcodebuild -showsdks || true
+            echo "--- iOS SDK version ---"
+            DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version || true
+            echo "--- SDK path ---"
+            DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-path || true
+          done
+      - name: Inspect HOST_VM_INFO64 definition in selected SDK
+        shell: bash
+        run: |
+          set -u
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "Selected SDK: $SDK_PATH"
+          HEADER="$SDK_PATH/usr/include/mach/vm_statistics.h"
+          if [ -f "$HEADER" ]; then
+            grep -n -A45 -B8 'struct vm_statistics64' "$HEADER" || true
+            grep -n 'HOST_VM_INFO64_COUNT' "$HEADER" || true
+          else
+            echo "Header not found at expected path; searching SDK headers."
+            find "$SDK_PATH/usr/include" -name 'vm_statistics.h' -print
+          fi
