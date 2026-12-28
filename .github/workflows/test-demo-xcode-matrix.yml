@@ -1,0 +1,62 @@
+name: Test Demo Across Xcode Versions
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/test-demo-xcode-matrix.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Xcode ${{ matrix.xcode }}
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode:
+          - "26.0.1"
+          - "26.1.1"
+          - "26.2"
+          - "26.3"
+          - "26.4.1"
+          - "26.5"
+          - "26.6"
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Confirm selected toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Build Demo without signing
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project demo/Demo.xcodeproj \
+            -scheme Demo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "build/DerivedData-${{ matrix.xcode }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee "build-demo-${{ matrix.xcode }}.log"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Demo-build-log-Xcode-${{ matrix.xcode }}
+          path: build-demo-${{ matrix.xcode }}.log
+          if-no-files-found: ignore
+          retention-days: 7
