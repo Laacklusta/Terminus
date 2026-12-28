@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build-demo:
     name: Build Demo (iOS)
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 45
 
     steps:
@@ -55,7 +55,7 @@ jobs:
       - name: Upload Demo build
         uses: actions/upload-artifact@v4
         with:
-          name: Demo-iOS-macos-26
+          name: Demo-iOS-macos-26-arm64
           path: |
             Demo-unsigned.zip
             build-demo.log
