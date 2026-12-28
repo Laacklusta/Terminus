@@ -145,7 +145,7 @@ typedef struct {
                      size:(size_t)size
                     error:(NSError **)error;
 - (BOOL)beginBulkReadSessionWithError:(NSError **)error;
-- (void)selectANEDirectPrimitives;
+- (void)selectRuntimePrimitives;
 - (BOOL)observedWrite64AtAddress:(uint64_t)address
                            value:(uint64_t)value
                            error:(NSError **)error;
@@ -187,6 +187,10 @@ typedef struct {
                               input:(const void *)input
                                size:(size_t)size
                               error:(NSError **)error;
+- (BOOL)socketCarrierStoreChunkAtAddress:(uint64_t)address
+                                   input:(const void *)input
+                                    size:(size_t)size
+                                   error:(NSError **)error;
 - (BOOL)closeStableSocketCarrierWithError:(NSError **)error;
 - (void)resetSocketCarrierState;
 - (BOOL)endBulkReadSessionWithError:(NSError **)error;

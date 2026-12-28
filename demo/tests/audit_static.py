@@ -38,33 +38,61 @@ def main() -> None:
     runner = read(APP / "demo_run.m")
     targets = read(APP / "demo_target.m")
     lease = read(APP / "bulk_session_lease.m")
+    private = read(KRW / "krw_private.m")
+    bulk = read(KRW / "krw_bulk.m")
+    for value in ("hw.machine", "kern.osversion", "iPhone", "24A", "24B"):
+        assert value not in targets
     for value in (
-        "iPhone12,8",
-        "24B156",
-        "iPhone19,2",
-        "24A446",
-        "iPhone19,4",
-        "24A94425",
+        "RCDemoResolveTarget",
+        "RCDemoResolveProcByPID",
+        "RCDemoResolveTaskForProc",
+        "stack.threadMutexOffset",
+        "stack.threadCtidOffset",
     ):
         assert value in targets
-    assert "RCDemoTargetUnsupported" in runner
+    assert "RCDemoResolveTarget" in runner
     assert "krw_duo_remote_call" in runner
+    assert "krw_duo_getpid" in runner
+    assert "RCGetPIDSelfTestRun" in runner
+    assert "--rc-getpid-only" in read(APP / "content_view.swift")
+    assert "krw_deinit" in runner
     assert "bulk_session.open" in lease
+    assert "bulk ANE session is unavailable" not in private
+    assert "selectRuntimePrimitives" in bulk
 
     duo = read(APP / "remotecall" / "duo_milestone.m")
-    offsets = read(APP / "remotecall" / "offsets_24a94425.h")
+    legacy = read(APP / "remotecall.m")
+    layout = read(APP / "remotecall" / "layout.h")
     for invariant in (
         "RCPrepareCrossProcessExceptionReply",
         "RCThreadInMachException",
         "no-ptrauth",
-        "replaceable_same_boot=1",
+        "handler=cleared",
+        "selected_ports=0",
+        "post-handler-clear",
         "krw_duo_remote_call",
         "restore=outer-run-loop",
-        "24A446 final nested run loop is disabled",
+        "RCFindTROStackSignature",
     ):
         assert invariant in duo
-    for value in ("0xfffffe000b7c8840", "0xfffffe000b87f948"):
-        assert value in offsets
+    assert "RCDemoCurrentLayout" in layout
+    assert "0xffff" not in layout
+    assert "allproc" not in legacy
+    assert "RC_LR_AFTER_MTX_LOCK" not in legacy
+    assert "rc_find_cpu_ast" in legacy
+    assert "arm_thread_state64_set_pc_fptr(callState, callFn)" in legacy
+    assert "arm_thread_state64_set_lr_fptr(callState, exitFn)" in legacy
+    assert "ptrauth_strip" in legacy
+    assert "callMon" not in legacy
+    assert "rc_tro_belongs_to_thread" not in legacy
+    assert "stack.taskExcGuardOffset" in read(APP / "demo_target.m")
+    assert "stack.exceptionActionSize" in read(APP / "demo_target.m")
+    assert "threadChain == 0x3f8" not in read(APP / "demo_target.m")
+    assert "RCPointerForAccess(\n        descriptor" in targets
+    assert "descriptor | UINT64_C(0x00ff000000000000)" not in targets
+    assert "krw_uses_socket_carrier" in duo
+    assert "krw_kwrite64_exact_noreadback" in read(
+        APP / "remotecall" / "duo_worker_io.m")
 
     print("PASS")
 

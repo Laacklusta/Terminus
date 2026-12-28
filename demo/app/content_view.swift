@@ -52,6 +52,30 @@ struct ContentView: View {
         .navigationTitle("Demo")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            if CommandLine.arguments.contains("--krw-self-test") {
+                phase = .kaslr
+                UIApplication.shared.isIdleTimerDisabled = true
+                KRWSelfTestRun { passed in
+                    DispatchQueue.main.async {
+                        UIApplication.shared.isIdleTimerDisabled = false
+                        phase = passed ? .done : .failed
+                        exit(passed ? 0 : 1)
+                    }
+                }
+                return
+            }
+            if CommandLine.arguments.contains("--rc-getpid-only") {
+                phase = .kaslr
+                UIApplication.shared.isIdleTimerDisabled = true
+                RCGetPIDSelfTestRun { passed in
+                    DispatchQueue.main.async {
+                        UIApplication.shared.isIdleTimerDisabled = false
+                        phase = passed ? .done : .failed
+                        exit(passed ? 0 : 1)
+                    }
+                }
+                return
+            }
             if CommandLine.arguments.contains("--auto-run") {
                 // Give the first frame a moment to render before starting.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {

@@ -359,8 +359,8 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
     }
 
     // Socket setup and the demo share this temporary ANE read implementation.
-    // Switch the complete function pair once, then restore the direct pair
-    // when the session ends. Public reads and writes do not branch on state.
+    // Switch the complete function pair once. Session teardown restores the
+    // carrier that initialization selected, including an active socket.
     _primitives = (KRWPrimitivePair){
         .read = KRWBulkRead,
         .write = KRWSessionWrite,
@@ -871,7 +871,7 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
         _bulk.ackReady = NO;
         _bulk.pointerUncertain = NO;
         _bulk.ackPointerUncertain = NO;
-        [self selectANEDirectPrimitives];
+        [self selectRuntimePrimitives];
         if (!directRestore) {
             return [self fail:[NSString stringWithFormat:
                 @"bulk partial-session restore failed: %@",
@@ -888,7 +888,7 @@ static BOOL KRWSessionWrite(KRWContext *context, uint64_t address,
         _bulk.active = NO;
         _bulk.ackReady = NO;
     }
-    [self selectANEDirectPrimitives];
+    [self selectRuntimePrimitives];
     return result;
 }
 

@@ -42,12 +42,10 @@ static KRWKernelLayout LayoutForCase(const KRWPlanCase *test) {
         .writeLowPlane = test->redirectGeometry ? 93 : 91,
         .writeHighPlane = test->redirectGeometry ? 94 : 92,
     };
-    if (test->uses39BitAddresses) {
-        layout.socketPIDHashDescriptor = base + 0x340000;
-        layout.socketApertureCountPointer = base + 0x350000;
-        layout.socketApertureTablePointer = base + 0x360000;
-        layout.socketDebug = base + 0x370000;
-    }
+    layout.socketPIDHashDescriptor = base + 0x340000;
+    layout.socketApertureCountPointer = base + 0x350000;
+    layout.socketApertureTablePointer = base + 0x360000;
+    layout.socketDebug = base + 0x370000;
     return layout;
 }
 
@@ -83,9 +81,7 @@ static void TestPlan(NSString *resources, const KRWPlanCase *test) {
     if (!KRWTargetConfigure(&layout, test->subtype, &target, &error)) {
         Fail(test, @"target", error ?: @"configuration failed");
     }
-    const BOOL expectedSocket = test->uses39BitAddresses &&
-        !test->redirectGeometry;
-    if (target.socketCompatible != expectedSocket) {
+    if (!target.socketCompatible) {
         Fail(test, @"target", @"socket compatibility is wrong");
     }
 

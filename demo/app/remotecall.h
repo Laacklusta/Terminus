@@ -6,5 +6,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// stage 0 = finding SpringBoard, 1 = session established (calls starting).
 /// Returns 0 on success.
 int rc_run(void (^ _Nullable progress)(NSInteger stage));
+BOOL rc_session_unsafe(void);
 
 NS_ASSUME_NONNULL_END

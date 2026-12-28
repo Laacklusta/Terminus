@@ -85,7 +85,7 @@
 		A2000000000000000000003D /* duo_milestone.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = duo_milestone.m; sourceTree = "<group>"; };
 		A2000000000000000000003E /* duo_worker_io.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = duo_worker_io.h; sourceTree = "<group>"; };
 		A2000000000000000000003F /* duo_worker_io.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = duo_worker_io.m; sourceTree = "<group>"; };
-		A20000000000000000000040 /* offsets_24a94425.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = offsets_24a94425.h; sourceTree = "<group>"; };
+		A20000000000000000000040 /* layout.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = layout.h; sourceTree = "<group>"; };
 		A20000000000000000000041 /* demo_target.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = demo_target.h; sourceTree = "<group>"; };
 		A20000000000000000000042 /* demo_target.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_target.m; sourceTree = "<group>"; };
 		A20000000000000000000043 /* bulk_session_lease.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bulk_session_lease.h; sourceTree = "<group>"; };
@@ -254,7 +254,7 @@
 		A40000000000000000000006 /* remotecall */ = {
 			isa = PBXGroup;
 			children = (
-				A20000000000000000000040 /* offsets_24a94425.h */,
+				A20000000000000000000040 /* layout.h */,
 				A2000000000000000000003C /* duo_milestone.h */,
 				A2000000000000000000003D /* duo_milestone.m */,
 				A2000000000000000000003E /* duo_worker_io.h */,

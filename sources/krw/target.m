@@ -178,8 +178,12 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
     configured.readSinkHighPlane = layout->readSinkHighPlane;
     configured.writeLowPlane = layout->writeLowPlane;
     configured.writeHighPlane = layout->writeHighPlane;
-    configured.socketCompatible = legacyGeometry &&
-        (layout->staticKernelBase >> 40) == 0xffffff;
+    const uint64_t addressPrefix = layout->staticKernelBase >> 40;
+    configured.socketCompatible =
+        (addressPrefix == 0xffffff || addressPrefix == 0xfffffe) &&
+        layout->socketPIDHashDescriptor &&
+        layout->socketApertureCountPointer &&
+        layout->socketApertureTablePointer && layout->socketDebug;
 
     // The live ANE service supplies the subtype. The exact kernelcache
     // supplies the plane geometry. Together they select one sealed carrier
@@ -274,6 +278,21 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
     configured.socketApertureTablePointer =
         layout->socketApertureTablePointer;
     configured.socketDebug = layout->socketDebug;
+    configured.remoteCallTROLockReturn = layout->remoteCallTROLockReturn;
+    configured.remoteCallTROSpillFromFP =
+        layout->remoteCallTROSpillFromFP;
+    configured.remoteCallThreadMutexOffset =
+        layout->remoteCallThreadMutexOffset;
+    configured.remoteCallThreadCtidOffset =
+        layout->remoteCallThreadCtidOffset;
+    configured.remoteCallThreadIPCActiveOffset =
+        layout->remoteCallThreadIPCActiveOffset;
+    configured.remoteCallThreadASTOffset =
+        layout->remoteCallThreadASTOffset;
+    configured.remoteCallTaskExcGuardOffset =
+        layout->remoteCallTaskExcGuardOffset;
+    configured.remoteCallExceptionActionSize =
+        layout->remoteCallExceptionActionSize;
     configured.bulkReadControlBase = layout->bulkReadControlBase;
     configured.bulkReadDataBase = layout->bulkReadDataBase;
     configured.bulkReadFlavor = 3;

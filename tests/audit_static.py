@@ -36,6 +36,8 @@ def main() -> None:
     public = read(KRW / "krw.h")
     target = read(KRW / "target.m")
     transport = read(KRW / "transport.m")
+    socket = read(KRW / "krw_socket.m")
+    kernel_layout = read(ROOT / "sources" / "kaslr" / "kernel_layout.c")
     project = read(ROOT / "Terminus.xcodeproj" / "project.pbxproj")
     runtime = "".join(read(path) for path in KRW.glob("*.m"))
 
@@ -62,6 +64,17 @@ def main() -> None:
         "--zero-only", "--max-only", "--exact-only",
     ):
         assert removed not in runtime + target + transport
+
+    assert "KRWFindTaskExcGuard" in kernel_layout
+    assert "remoteCallTaskExcGuardOffset" in kernel_layout
+    assert "remoteCallExceptionActionSize" in kernel_layout
+    assert "SocketPreflightPointer(raw, vaBits)" in socket
+    assert "SocketPreflightPointer(descriptor, vaBits)" in socket
+    assert "SocketCanonicalPointer(\n                descriptor" not in socket
+    assert "IsSocketAperturePointer" in socket
+    assert "vaBits == 42 ? UINT64_C(0x3f)" in socket
+    assert "raw & tagMask" in socket
+    assert "addressPrefix == 0xfffffe" in target
 
     with tempfile.TemporaryDirectory(prefix="terminus-layout-tests-") as temp:
         binary = Path(temp) / "runtime-layout-tests"

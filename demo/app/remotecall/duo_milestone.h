@@ -18,4 +18,11 @@ FOUNDATION_EXPORT BOOL krw_duo_remote_call(
     krw_log_block_t _Nullable logger,
     NSError **error);
 
+// Runs only the cross-process getpid call and restores the target. It does
+// not create the visual overlay. `remotePID` receives SpringBoard's PID.
+FOUNDATION_EXPORT BOOL krw_duo_getpid(
+    pid_t *remotePID,
+    krw_log_block_t _Nullable logger,
+    NSError **error);
+
 NS_ASSUME_NONNULL_END
